@@ -1,12 +1,12 @@
 # BLE Scale Monitor
 
-Raspberry Pi service that connects to a Chipsea-BLE bathroom scale and uploads weight measurements to an Apple Health API.
+Raspberry Pi service that connects to a Chipsea-BLE bathroom scale and uploads weight measurements to a self-hosted Health API.
 
 ## How It Works
 
 1. The script continuously scans for the BLE scale
 2. When you step on the scale, it connects and reads weight data
-3. Once the weight stabilizes, it uploads to the Apple Health API
+3. Once the weight stabilizes, it uploads to the configured Health API
 4. The scale disconnects after measurement, and the script waits for the next use
 
 ## Setup

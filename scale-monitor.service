@@ -1,5 +1,5 @@
 [Unit]
-Description=BLE Scale Monitor - Uploads weight to Apple Health API
+Description=BLE Scale Monitor - Uploads weight to Health API
 After=bluetooth.target network-online.target
 Wants=network-online.target
 

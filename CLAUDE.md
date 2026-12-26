@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-BLE Scale Monitor - A Raspberry Pi service that connects to a Chipsea-BLE bathroom scale via Bluetooth Low Energy and uploads weight measurements to an Apple Health API.
+BLE Scale Monitor - A Raspberry Pi service that connects to a Chipsea-BLE bathroom scale via Bluetooth Low Energy and uploads weight measurements to a self-hosted Health API.
 
 ## Commands
 

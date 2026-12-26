@@ -63,7 +63,7 @@ def _require_env(name: str) -> str:
 
 
 # ────────────────────────────────────────────────
-# Apple Health API configuration
+# Health API configuration
 # ────────────────────────────────────────────────
 HEALTH_API_URL     = "https://ai-reply-bot.vercel.app/api/health-api"
 ACTIVE_PROFILE_URL = "https://ai-reply-bot.vercel.app/api/active-profile"
@@ -627,7 +627,7 @@ class ScaleClient:
             _queue_pending({"date": payload["date"], "phantom": True})
 
     async def _upload_weight(self, weight_kg: float):
-        """Upload weight to Apple Health API under the active profile.
+        """Upload weight to the Health API under the active profile.
 
         If the active profile is 'phantom', the real weight is discarded and
         a phantom payload is sent instead so the scale session is acknowledged
