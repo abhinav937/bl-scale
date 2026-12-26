@@ -1,34 +1,27 @@
 [Unit]
 Description=BLE Scale Monitor - Uploads weight to Apple Health API
-# Wait for bluetooth stack AND network to be fully ready
-After=bluetooth.service network-online.target time-sync.target
-Requires=bluetooth.service network-online.target
-Wants=time-sync.target
+After=bluetooth.target network-online.target
+Wants=network-online.target
 
 [Service]
-Type=simple
+Type=notify
+NotifyAccess=main
 User=abhinav
 WorkingDirectory=/home/abhinav/bl-scale
 ExecStart=/home/abhinav/bl-scale/venv/bin/python -u /home/abhinav/bl-scale/scale_client.py
-
-# Give bluetooth adapter extra time to settle on boot
-ExecStartPre=/bin/sleep 5
-
-# Restart on failure only (not on clean exit / manual stop)
-Restart=on-failure
+Restart=always
 RestartSec=10
 
-# Back off after 5 crashes in 2 minutes — prevents hammering BT adapter
-StartLimitIntervalSec=120
-StartLimitBurst=5
+# Restart the monitor if its event loop stops pinging (e.g. hung D-Bus call)
+WatchdogSec=180
 
 # Logging
 StandardOutput=journal
 StandardError=journal
-SyslogIdentifier=scale-monitor
 
 # Environment
 Environment=PYTHONUNBUFFERED=1
+EnvironmentFile=/home/abhinav/bl-scale/.env
 
 [Install]
 WantedBy=multi-user.target

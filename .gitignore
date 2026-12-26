@@ -2,3 +2,9 @@ venv/
 __pycache__/
 *.pyc
 .claude/
+.tv_notify_off
+.env
+*.bak*
+pending_uploads.jsonl
+pending_uploads.tmp
+.DS_Store

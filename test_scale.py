@@ -1,3 +1,4 @@
+from pathlib import Path
 #!/usr/bin/env python3
 """
 test_scale.py — Mock test for BLE scale upload pipeline.
@@ -23,6 +24,7 @@ Usage:
 """
 
 import asyncio
+import os
 import argparse
 import json
 import subprocess
@@ -32,12 +34,44 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import aiohttp
 
+def _load_env_file(path: Path) -> None:
+    """Load KEY=VALUE lines from .env into os.environ (existing vars win)."""
+    try:
+        lines = path.read_text().splitlines()
+    except FileNotFoundError:
+        return
+    for line in lines:
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        key = key.strip()
+        if key.startswith("export "):
+            key = key[len("export "):].strip()
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
+            value = value[1:-1]
+        os.environ.setdefault(key, value)
+
+
+def _require_env(name: str) -> str:
+    value = os.environ.get(name, "").strip()
+    if not value:
+        env_path = Path(__file__).resolve().parent / ".env"
+        raise SystemExit(
+            f"{name} is not set. Add it to {env_path} (see .env.example) "
+            "or export it before starting."
+        )
+    return value
+
+
 # ────────────────────────────────────────────────
 # Config (mirrors scale_client.py)
 # ────────────────────────────────────────────────
 HEALTH_API_URL     = "https://ai-reply-bot.vercel.app/api/health-api"
 ACTIVE_PROFILE_URL = "https://ai-reply-bot.vercel.app/api/active-profile"
-HEALTH_API_KEY     = "bzEMsdAELNtAZo4OliH8POjhdOxDzhR_s1dOKSWO7K0"
+_load_env_file(Path(__file__).resolve().parent / ".env")
+HEALTH_API_KEY     = _require_env("HEALTH_API_KEY")
 DEFAULT_PROFILE    = "default"
 
 HEADERS = {

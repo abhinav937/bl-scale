@@ -119,11 +119,53 @@ journalctl -u scale-monitor -n 100
 ls -la /home/abhinav/bl-scale/venv/bin/python
 ```
 
+## TV notification
+
+After a successful weigh-in, the Pi casts a **minimal** full-screen weight card to
+**Living Room TV** (`192.168.12.125`) for ~12 seconds, then best-effort restores
+whatever was playing before.
+
+| Setting | File / value |
+|---------|----------------|
+| TV host / name | `tv_notify.py` → `TV_HOST`, `TV_FRIENDLY_NAME` |
+| Display time | `DISPLAY_SECONDS` (default 12) |
+| Skip if TV busy | Set `INTERRUPT_IF_BUSY = False` to only notify when idle |
+| Phantom profile | No TV cast (weight is not shown) |
+
+### Resume behavior
+
+| What was on TV | After notification |
+|----------------|--------------------|
+| Cast media with http(s) URL | Re-played and seeked to prior position |
+| Android apps (Peacock, Netflix, …) | Cast session ends without force-killing first; TV often returns to the app (not guaranteed mid-episode by Cast API) |
+| Idle / backdrop | Returns to idle |
+
+### Enable / disable (no restart)
+
+```bash
+scale-tv off      # stop interrupting the TV
+scale-tv on       # turn notifications back on
+scale-tv status   # show current state
+scale-tv test     # cast a sample card
+```
+
+Takes effect on the **next weigh-in** — no `systemctl restart` needed.
+Weight still uploads to Health either way.
+
+Manual test (same as `scale-tv test`):
+
+```bash
+./venv/bin/python tv_notify.py test
+```
+
+Dependencies: `pychromecast`, `pillow` (installed in `venv/`).
+
 ## Files
 
 | File | Description |
 |------|-------------|
 | `scale_client.py` | Main Python script |
+| `tv_notify.py` | Cast weight card to Living Room TV |
 | `scale-monitor.service` | Systemd service file |
 | `venv/` | Python virtual environment |
 
