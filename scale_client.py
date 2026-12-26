@@ -409,9 +409,6 @@ class ScaleClient:
 
         print(f"Found: {device.name or 'Unnamed'} ({device.address})")
 
-        # Clear stale BlueZ device state before connecting
-        await clear_bluez_cache(device.address)
-
         return await self._connect_to_device(device)
 
     async def _connect_to_device(self, device: BLEDevice) -> Optional[BleakClient]:
@@ -441,8 +438,9 @@ class ScaleClient:
             except BleakDBusError as e:
                 error_str = str(e)
                 if "InProgress" in error_str:
-                    print("BlueZ busy - clearing cache...")
+                    print("BlueZ busy - clearing cache and rescanning...")
                     await clear_bluez_cache(self.device_address)
+                    break
                 else:
                     print(f"DBus error: {e}")
 
